@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class Companion — Record and summarize your Zoom class</title>
+  <meta name="description" content="A small desktop app that records Zoom class audio, makes a local transcript, and writes a clear summary with highlights.">
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --ink: #132033;
+      --muted: #50607a;
+      --line: #dce3ee;
+      --brand: #1f5fd6;
+      --brand-dark: #1749a8;
+      --soft: #eaf1ff;
+      --code-bg: #0f1b2d;
+      --code-ink: #e6eefc;
+      --ok: #166c4a;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    a { color: var(--brand); }
+    .wrap { width: min(1040px, calc(100% - 40px)); margin: 0 auto; }
+
+    header {
+      background: linear-gradient(135deg, #132033 0%, #1f3f75 100%);
+      color: #fff;
+      padding: 22px 0 64px;
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: .2px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #5b9dff, #2b6ef0);
+      display: grid; place-items: center; color: #fff; font-size: 16px;
+    }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+    .nav-links a { color: #dbe7ff; text-decoration: none; }
+    .nav-links a:hover { text-decoration: underline; }
+
+    .hero { padding-top: 48px; max-width: 760px; }
+    .eyebrow {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.12); color: #dbe7ff;
+      font-size: 13px; font-weight: 600; letter-spacing: .3px;
+    }
+    h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.12; margin: 18px 0 16px; letter-spacing: -.5px; }
+    .hero p.lead { font-size: 18px; color: #d3dff5; margin: 0 0 28px; }
+    .buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 12px 22px; border-radius: 10px;
+      font-weight: 600; font-size: 15px; text-decoration: none;
+      transition: transform .12s ease, background .12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: #fff; color: #132033; }
+    .btn-primary:hover { background: #eaf1ff; }
+    .btn-ghost { border: 1px solid rgba(255,255,255,.4); color: #fff; }
+    .btn-ghost:hover { background: rgba(255,255,255,.1); }
+    .hero-note { margin-top: 18px; font-size: 13px; color: #aebfd9; }
+
+    main { padding: 0 0 60px; }
+    .cards { margin-top: -34px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 18px 18px 16px; box-shadow: 0 10px 28px rgba(19, 32, 51, .07);
+    }
+    .card .ico { font-size: 22px; line-height: 1; margin-bottom: 10px; }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    section { margin-top: 48px; }
+    h2 { font-size: clamp(24px, 3vw, 30px); margin: 0 0 8px; letter-spacing: -.3px; }
+    .sub { color: var(--muted); margin: 0 0 22px; max-width: 720px; }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 24px; box-shadow: 0 8px 24px rgba(19, 32, 51, .05);
+    }
+
+    .steps { counter-reset: step; display: grid; gap: 18px; }
+    .step { display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: start; }
+    .step-num {
+      counter-increment: step; width: 36px; height: 36px; border-radius: 50%;
+      background: var(--soft); color: var(--brand-dark);
+      display: grid; place-items: center; font-weight: 700; font-size: 15px;
+    }
+    .step-num::before { content: counter(step); }
+    .step h4 { margin: 4px 0 6px; font-size: 16px; }
+    .step p { margin: 0 0 8px; color: var(--muted); font-size: 14.5px; }
+    pre {
+      margin: 8px 0 0; background: var(--code-bg); color: var(--code-ink);
+      padding: 12px 14px; border-radius: 9px; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.55;
+    }
+    code.inline {
+      background: #eef2f8; border: 1px solid var(--line); border-radius: 5px;
+      padding: 1px 5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px;
+    }
+
+    .os-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 18px; }
+    .os { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: #fbfcff; }
+    .os h4 { margin: 0 0 8px; font-size: 15px; }
+    .os ol { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
+    .os li { margin-bottom: 6px; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--ok); background: #e5f5ee; border-radius: 999px; padding: 2px 9px; margin-left: 4px; }
+
+    .checklist { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px 22px; }
+    .checklist li { position: relative; padding-left: 28px; font-size: 15px; }
+    .checklist li::before {
+      content: "✓"; position: absolute; left: 0; top: 1px;
+      width: 19px; height: 19px; border-radius: 50%; background: var(--soft); color: var(--brand-dark);
+      font-size: 12px; font-weight: 700; display: grid; place-items: center;
+    }
+
+    .tree { white-space: pre; overflow-x: auto; margin: 0; color: var(--ink); background: #f7f9fd; border: 1px solid var(--line); border-radius: 10px; padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.65; }
+
+    .note {
+      background: #fff8e8; border: 1px solid #f1dfb4; border-radius: 12px;
+      padding: 14px 16px; font-size: 14.5px; color: #5a4516; margin-top: 18px;
+    }
+    .note strong { color: #3d2f0d; }
+
+    footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="nav">
+        <div class="brand"><span class="logo">✦</span> Class Companion</div>
+        <div class="nav-links">
+          <a href="#features">What you get</a>
+          <a href="#install">Install</a>
+          <a href="#class">Run a class</a>
+          <a href="#files">Your files</a>
+          <a href="https://github.com/naidu1999/class-companion">GitHub</a>
+        </div>
+      </div>
+      <div class="hero">
+        <span class="eyebrow">Desktop app for Windows, macOS and Linux</span>
+        <h1>Record your Zoom class. Get a clean summary with highlights.</h1>
+        <p class="lead">Class Companion listens to your full Zoom class through your computer's sound, writes a local transcript with speaker turns and timestamps, and saves a clear summary with topics, key points, exam notes and highlights.</p>
+        <div class="buttons">
+          <a class="btn btn-primary" href="https://github.com/naidu1999/class-companion/archive/refs/heads/main.zip">Download the app (ZIP)</a>
+          <a class="btn btn-ghost" href="https://github.com/naidu1999/class-companion#readme">Read the full setup guide</a>
+        </div>
+        <p class="hero-note">Free and open source. No account and no paid API key are needed. Your audio and transcript stay on your computer.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="cards" id="features">
+      <div class="card">
+        <div class="ico">🎙️</div>
+        <h3>Captures Zoom sound</h3>
+        <p>Records the sound your computer plays, plus your microphone if you turn it on. No virtual audio cable.</p>
+      </div>
+      <div class="card">
+        <div class="ico">⏱️</div>
+        <h3>Made for 3-hour classes</h3>
+        <p>Audio is saved to disk every 10 seconds. Memory use stays low for a full class.</p>
+      </div>
+      <div class="card">
+        <div class="ico">📝</div>
+        <h3>Local transcript</h3>
+        <p>Uses Whisper on your own computer. Shows who spoke and the time of each part.</p>
+      </div>
+      <div class="card">
+        <div class="ico">✨</div>
+        <h3>Clear summary</h3>
+        <p>Overview, topics in order, key points and definitions, exam notes, questions and highlights.</p>
+      </div>
+    </div>
+
+    <section>
+      <h2>What the summary includes</h2>
+      <p class="sub">You get the summary in Markdown and plain text. The transcript also comes in Markdown, plain text and JSON.</p>
+      <div class="panel">
+        <ul class="checklist">
+          <li>A short overview of the class</li>
+          <li>Main topics in the order they were taught</li>
+          <li>Key points and definitions</li>
+          <li>Exam and assignment hints</li>
+          <li>Questions asked in class</li>
+          <li>Short highlights you should remember</li>
+          <li>Speaker turns with timestamps</li>
+          <li>Saved copies of the class audio</li>
+        </ul>
+        <div class="note">
+          <strong>Summary options:</strong> the built-in summarizer works offline with no key and no download. If you want a richer summary, you can pick a local model with <a href="https://ollama.com">Ollama</a> or add a free Google Gemini API key in the app settings. If the AI service fails, the app falls back to the built-in summary.
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Install and run</h2>
+      <p class="sub">You need Node.js 22 and Python 3.10–3.12 installed once. Setup downloads the app parts and the desktop runtime. The speech model downloads once on your first class.</p>
+      <div class="panel">
+        <div class="steps">
+          <div class="step">
+            <div class="step-num"></div>
+            <div>
+              <h4>Get the code</h4>
+              <p>Download the ZIP with the button above and unzip it, or clone the repository.</p>
+              <pre>git clone https://github.com/naidu1999/class-companion.git</pre>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div>
+              <h4>Install the app</h4>
+              <p>Open the project folder and run the install file for your system. Wait for it to finish.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div>
+              <h4>Start the app</h4>
+              <p>Run the start file for your system. The Class Companion window opens.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="os-grid">
+          <div class="os">
+            <h4>Windows 10 / 11</h4>
+            <ol>
+              <li>Install Node.js LTS and Python 3.12. Tick <em>Add python.exe to PATH</em>.</li>
+              <li>Double-click <code class="inline">Install-Windows.bat</code>.</li>
+              <li>Double-click <code class="inline">Start-Windows.bat</code>.</li>
+            </ol>
+          </div>
+          <div class="os">
+            <h4>macOS 14.2+</h4>
+            <ol>
+              <li>Install Node.js LTS and Python 3.12.</li>
+              <li>Double-click <code class="inline">Install-Mac.command</code>.</li>
+              <li>Double-click <code class="inline">Start-Mac.command</code>.</li>
+              <li>Allow Screen &amp; System Audio Recording and Microphone when asked. Restart the app after you allow them.</li>
+            </ol>
+          </div>
+          <div class="os">
+            <h4>Linux</h4>
+            <ol>
+              <li>Install Node.js 22+ and Python 3.10–3.12 with <code class="inline">python3-venv</code>.</li>
+              <li>Run <code class="inline">bash install-linux.sh</code>.</li>
+              <li>Run <code class="inline">bash start-linux.sh</code>.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="note">
+          <strong>Note:</strong> this is a desktop program, not a web app, so it runs on your computer and not in the browser. This page only explains the project and links to the download.
+        </div>
+      </div>
+    </section>
+
+    <section id="class">
+      <h2>Run a class</h2>
+      <p class="sub">The whole class can run in the background. You only need to start it and stop it.</p>
+      <div class="panel">
+        <div class="steps">
+          <div class="step">
+            <div class="step-num"></div>
+            <div>
+              <h4>Join Zoom on this computer</h4>
+              <p>Make sure the class sound plays through this computer's speakers or headphones, not through a phone.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div>
+              <h4>Open Class Companion and press Start recording</h4>
+              <p>Type a class title if you want one. Keep <strong>Zoom / system audio</strong> on. Turn on <strong>My microphone</strong> if you may ask questions. Check that the <strong>Class audio</strong> level bar moves when the teacher talks.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div>
+              <h4>When class ends, press Stop and make summary</h4>
+              <p>Wait while the speech model writes the transcript and the summary. Then open the summary, transcript or folder from the app.</p>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          <strong>Good to know:</strong> headphones give the cleanest transcript when the microphone is on. Keep the laptop plugged in and the app window open. A 3-hour class with both audio sources is about 170 MB.
+        </div>
+      </div>
+    </section>
+
+    <section id="files">
+      <h2>Where your files go</h2>
+      <p class="sub">Everything is saved in your Documents folder, inside <code class="inline">Class Notes</code>.</p>
+      <div class="panel">
+        <pre class="tree">Documents/
+  Class Notes/
+    2026-12-18 09-00 - Biology 101/
+      summary.md          clean summary with headings and bold text
+      summary.txt         the same summary in plain text
+      transcript.md       speaker turns with timestamps
+      transcript.txt      transcript in plain text
+      transcript.json     transcript data with start and end times
+      summary.json        structured summary data
+      class-audio.webm    Zoom / system audio recording
+      mic-audio.webm      your microphone recording (if enabled)
+      session.json        recording details
+      processing.log      technical log for troubleshooting</pre>
+      </div>
+    </section>
+
+    <section>
+      <h2>Privacy</h2>
+      <div class="panel">
+        <ul class="checklist">
+          <li>Audio is recorded and saved only on your computer.</li>
+          <li>Transcription runs locally with Whisper.</li>
+          <li>The built-in summary runs offline. It sends nothing to the internet.</li>
+          <li>If you turn on Gemini or Ollama, only the transcript text goes to that service. The audio stays on your computer.</li>
+          <li>Your API key is stored on your computer and is never shown again in the app.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Class Companion · desktop tool for students</span>
+      <span><a href="https://github.com/naidu1999/class-companion">Source code on GitHub</a> · <a href="https://github.com/naidu1999/class-companion#readme">Setup guide</a></span>
+    </div>
+  </footer>
+</body>
+</html>
