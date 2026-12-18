@@ -4,10 +4,11 @@
   const api = window.classCompanion;
   const $ = (id) => document.getElementById(id);
   const VIEWS = ['home', 'recording', 'processing', 'done', 'error'];
-  const MODEL_LABELS = { base: 'Base (fast)', small: 'Small (balanced)', medium: 'Medium (best accuracy)' };
+  const MODEL_LABELS = { tiny: 'Tiny (fastest)', base: 'Base (fast)', small: 'Small (balanced)', medium: 'Medium (best accuracy)' };
   const MODEL_HELP = {
-    base: 'Base is the fastest option and downloads about 150 MB once. Good for slower computers. Accuracy is lower than Small, so use it only if transcription speed is a problem.',
-    small: 'Small is recommended for clear class audio. It downloads about 500 MB once on the first class and is then stored on this computer. A 3-hour class can take 30–60 minutes to transcribe on a typical laptop CPU.',
+    tiny: 'Tiny is the fastest option and downloads about 75 MB once. Use it when speed matters most. Accuracy is lower than Base, so check the transcript for names and numbers.',
+    base: 'Base is the default. It is fast and downloads about 150 MB once. A 3-hour class takes about 10–25 minutes to transcribe on a typical laptop CPU.',
+    small: 'Small gives better accuracy for clear class audio. It downloads about 500 MB once on the first class and is then stored on this computer. A 3-hour class can take 25–60 minutes to transcribe on a typical laptop CPU.',
     medium: 'Medium is more accurate but slower and downloads about 1.5 GB once. A 3-hour class can take 1–2 hours or more on a laptop CPU.'
   };
 

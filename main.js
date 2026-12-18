@@ -28,14 +28,14 @@ if (!gotLock) {
 }
 
 const DEFAULT_SETTINGS = {
-  model: 'small',
+  model: 'base',
   language: 'auto',
   summaryEngine: 'builtin',
   ollamaUrl: 'http://localhost:11434',
   ollamaModel: 'qwen2.5:3b',
   geminiModel: 'gemini-2.5-flash'
 };
-const ALLOWED_MODELS = new Set(['base', 'small', 'medium']);
+const ALLOWED_MODELS = new Set(['tiny', 'base', 'small', 'medium']);
 const ALLOWED_ENGINES = new Set(['builtin', 'ollama', 'gemini']);
 const FILE_NAMES = {
   system: 'class-audio.webm',

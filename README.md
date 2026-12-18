@@ -28,7 +28,7 @@ After setup, recording, transcription, and the built-in summary work **offline**
 **Downloads you should expect on the first run**
 
 - Electron desktop runtime: about 100–120 MB. Downloaded once during setup.
-- Whisper speech model: about 150 MB for **Base**, about 500 MB for **Small** (recommended), or about 1.5 GB for **Medium**. Downloaded once on your first class and stored in `python/models/` inside this folder.
+- Whisper speech model: about 75 MB for **Tiny**, about 150 MB for **Base** (default), about 500 MB for **Small**, or about 1.5 GB for **Medium**. Downloaded once on your first class and stored in `python/models/` inside this folder.
 - The built-in summary needs **no model download and no key**.
 
 ---
@@ -97,7 +97,7 @@ Use that option only if the normal start fails.
    - Audio is saved to disk every 10 seconds, so a 3-hour class does not build up in memory. A 3-hour class with both sources is about 170 MB.
 7. When class ends, switch back to Class Companion and click **Stop and make summary**.
 8. Wait while the local speech model makes the transcript and the summary.
-   - The first class downloads the Whisper model once. For **Small** and a 3-hour class, expect about 30–60 minutes on a typical laptop processor. It can take longer on a slow computer. **Base** is faster; **Medium** is more accurate but slower.
+   - The first class downloads the Whisper model once. With the default **Base** model, a 5-minute class usually takes under 1 minute on a laptop, and a 3-hour class takes about 10–25 minutes. **Tiny** is faster; **Small** and **Medium** are more accurate but slower.
    - You can leave the window open and do other light work. Do not close the app.
 9. When it says **Summary ready**, click:
    - **Open summary (text)** for `summary.txt` (opens in Notepad, TextEdit, etc.)
@@ -204,7 +204,8 @@ When Gemini is selected, the **class transcript** is sent to Google to write the
 
 ### Speech-to-text settings
 
-- **Whisper model:** Base (fast), Small (recommended), Medium (more accurate, slower).
+- **Whisper model:** Tiny (fastest), Base (default, fast), Small (more accurate), Medium (most accurate, slowest).
+- **Summary style:** Keep **Built-in** for an instant summary with no waiting. Ollama and Gemini call an AI model and add extra time.
 - **Language:** Leave blank or `auto` for most classes. You can type a code such as `en`, `hi`, or `es` if auto-detection gives a wrong result.
 
 You set these once. The settings apply to the next class you record.
@@ -231,7 +232,7 @@ Allow microphone access for the app in your system privacy settings. On macOS, a
 The model is downloading. It needs internet for this one time. A slow connection can take several minutes. If it fails, check your internet connection and click **Try again**. You can also delete the incomplete folder inside `python/models/` and try again. The model is stored in `python/models/` in this project folder.
 
 **Transcription is too slow.**
-Open **Settings**, choose the **Base** model, save, and try a new class. Close other heavy apps. A 3-hour class on a typical laptop takes tens of minutes; this is normal for local transcription on the processor.
+Open **Settings**, choose the **Tiny** or **Base** model, save, and try a new class. For the fastest summary, also set **Summary style** to **Built-in** (no AI call). Close other heavy apps. A 3-hour class on a typical laptop takes tens of minutes with Base; this is normal for local transcription on the processor.
 
 **The app will not close while recording.**
 This is on purpose. Click **Stop and make summary** first so the last audio pieces are saved. Then close the window.

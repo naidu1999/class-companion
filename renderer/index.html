@@ -255,6 +255,7 @@
             <div>
               <label class="field-label" for="modelSelect">Whisper model</label>
               <select id="modelSelect" class="text-input">
+                <option value="tiny">Fastest — Tiny (about 75 MB)</option>
                 <option value="base">Fast — Base (about 150 MB)</option>
                 <option value="small">Balanced — Small (about 500 MB)</option>
                 <option value="medium">Best accuracy — Medium (about 1.5 GB)</option>
@@ -265,7 +266,7 @@
               <input id="languageInput" class="text-input" type="text" placeholder="auto" maxlength="16" spellcheck="false" autocomplete="off">
             </div>
           </div>
-          <p id="modelHelp" class="field-help">Small is recommended for clear class audio. The model downloads once on the first class and is then stored on this computer. A 3-hour class can take 30–60 minutes to transcribe on a typical laptop CPU, depending on the model.</p>
+          <p id="modelHelp" class="field-help">Base is the default. It is fast and clear for most class audio. Pick Tiny for the fastest result, or Small and Medium for better accuracy. The model downloads once on the first class and is then stored on this computer.</p>
           <p class="field-help">Language: leave as <code>auto</code> for most classes. You can also type a code such as <code>en</code>, <code>hi</code>, or <code>es</code>.</p>
         </section>
 

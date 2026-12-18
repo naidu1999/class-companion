@@ -229,7 +229,7 @@ def transcribe_source(
             segment_iter, info = model.transcribe(
                 audio_chunk,
                 language=current_language,
-                beam_size=5,
+                beam_size=1,
                 vad_filter=True,
                 vad_parameters={"min_silence_duration_ms": 500, "speech_pad_ms": 200},
                 condition_on_previous_text=False,
@@ -301,7 +301,7 @@ def parse_args(argv: list[str] | None = None):
     parser.add_argument("--duration-ms", type=int, default=0, help="Known class duration in milliseconds.")
     parser.add_argument("--out-dir", required=True, help="Folder for the transcript and summary files.")
     parser.add_argument("--title", default="Zoom Class", help="Class title.")
-    parser.add_argument("--model", default="small", help="Whisper model: tiny, base, small, medium, large-v3, turbo.")
+    parser.add_argument("--model", default="base", help="Whisper model: tiny, base, small, medium, large-v3, turbo.")
     parser.add_argument("--language", default="auto", help="Language code such as en, hi, es, or auto.")
     parser.add_argument("--summary-engine", choices=["builtin", "ollama", "gemini"], default="builtin")
     parser.add_argument("--ollama-url", default="http://localhost:11434")
