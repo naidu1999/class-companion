@@ -180,10 +180,21 @@
       const audioTracks = stream.getAudioTracks();
       if (audioTracks.length > 0) {
         // The video track is required to open the capture, but we never need
-        // its frames. Disable it and keep it alive so the audio stays alive.
-        stream.getVideoTracks().forEach((track) => {
-          track.enabled = false;
-        });
+        // its frames. Remove and stop it: Chromium rejects MediaRecorder.start()
+        // with an audio-only MIME type when the stream still has a video track.
+        for (const track of stream.getVideoTracks()) {
+          try {
+            track.enabled = false;
+            stream.removeTrack(track);
+          } catch {
+            // The track may already be gone.
+          }
+          try {
+            track.stop();
+          } catch {
+            // The track may already be stopped.
+          }
+        }
         try {
           audioTracks[0].contentHint = 'speech';
         } catch {

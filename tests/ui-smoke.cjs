@@ -38,14 +38,17 @@ function makeStream({ audio = true, video = false, label = '' } = {}) {
     addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
     stop() { this.stopped = true; }
   };
-  return {
+  const stream = {
     label,
+    removed: [],
     getAudioTracks: () => (audio ? [audioTrack] : []),
-    getVideoTracks: () => (video ? [videoTrack] : []),
-    getTracks: () => [audioTrack, videoTrack].filter((track) => (track.kind === 'audio' ? audio : video)),
+    getVideoTracks: () => (video && !stream.removed.includes(videoTrack) ? [videoTrack] : []),
+    getTracks: () => [audioTrack, videoTrack].filter((track) => (track.kind === 'audio' ? audio : video) && !stream.removed.includes(track)),
+    removeTrack(track) { stream.removed.push(track); },
     audioTrack,
     videoTrack
   };
+  return stream;
 }
 
 async function main() {
@@ -273,7 +276,9 @@ async function main() {
   assert.equal(recorderInstances.length, 2);
   assert.equal(recorderInstances[0].timeslice, 10000);
   assert.equal(recorderInstances[0].state, 'recording');
-  assert.equal(systemStream.videoTrack.enabled, false, 'video track should be disabled');
+  assert.equal(systemStream.videoTrack.stopped, true, 'video track should be stopped');
+  assert.equal(systemStream.removed.includes(systemStream.videoTrack), true, 'video track should be removed from the stream');
+  assert.equal(systemStream.getVideoTracks().length, 0, 'recorder stream should contain audio only');
   assert.equal(systemStream.audioTrack.stopped, false);
   assert.equal($('systemMeterRow').classList.contains('hidden'), false);
   assert.equal($('micMeterRow').classList.contains('hidden'), false);
