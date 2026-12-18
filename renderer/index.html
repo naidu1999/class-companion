@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self' blob: mediastream:; connect-src 'none'">
+  <title>Class Companion</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CC</div>
+        <div>
+          <h1>Class Companion</h1>
+          <p>Your Zoom class, clearly summarized.</p>
+        </div>
+      </div>
+      <button id="settingsBtn" class="btn subtle" type="button">Settings</button>
+    </header>
+
+    <main class="main">
+      <!-- HOME -->
+      <section id="view-home" class="view" aria-labelledby="homeHeading">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow"><span class="eyebrow-dot"></span>Record · Transcribe · Summarize</span>
+            <h2 id="homeHeading">Listen once.<br>Understand it clearly.</h2>
+            <p class="lead">Record your full Zoom class. Class Companion turns the audio into a clean summary with topics, key points, definitions, exam hints, questions, and highlights.</p>
+            <div class="privacy-note">
+              <div class="privacy-icon" aria-hidden="true">✓</div>
+              <div>
+                <strong>Private by design.</strong>
+                <p>Recording, transcription, and the built-in summary stay on this computer. No account is needed.</p>
+              </div>
+            </div>
+            <div class="save-location">
+              <span>Summaries are saved in</span>
+              <code id="notesDir">Documents/Class Notes</code>
+            </div>
+          </div>
+
+          <div class="card start-card">
+            <label class="field-label" for="titleInput">Class title <span>optional</span></label>
+            <input id="titleInput" class="text-input" type="text" maxlength="80" placeholder="e.g. Biology 101 – Cell Division" autocomplete="off" spellcheck="false">
+
+            <div class="source-list" role="group" aria-label="Audio sources">
+              <label class="source-row" for="systemToggle">
+                <input id="systemToggle" type="checkbox" checked>
+                <span class="source-icon" aria-hidden="true">♪</span>
+                <span class="source-text">
+                  <strong>Zoom / system audio</strong>
+                  <small>Your teacher and the class, captured from what this computer plays.</small>
+                </span>
+              </label>
+              <label class="source-row" for="micToggle">
+                <input id="micToggle" type="checkbox" checked>
+                <span class="source-icon" aria-hidden="true">◉</span>
+                <span class="source-text">
+                  <strong>My microphone</strong>
+                  <small>Your own questions. Echo from your speakers is reduced.</small>
+                </span>
+              </label>
+            </div>
+
+            <button id="startBtn" class="btn primary big full" type="button">
+              <span class="record-dot" aria-hidden="true"></span>
+              <span id="startBtnLabel">Start recording</span>
+            </button>
+            <p class="small-note">Keep this window open during class. You can switch to Zoom and listen as usual.</p>
+            <p id="modeLine" class="mode-line"></p>
+            <div id="homeAlert" class="alert hidden" role="alert"></div>
+          </div>
+        </div>
+
+        <div class="steps-row" aria-label="How it works">
+          <div class="step">
+            <span class="step-num">1</span>
+            <div><strong>Start before class</strong><p>Press Start recording. Your class audio is saved safely in small pieces.</p></div>
+          </div>
+          <div class="step">
+            <span class="step-num">2</span>
+            <div><strong>Stop when class ends</strong><p>Press Stop and make summary. The local speech model starts on its own.</p></div>
+          </div>
+          <div class="step">
+            <span class="step-num">3</span>
+            <div><strong>Read the clear summary</strong><p>Open a Markdown or plain-text summary with timestamps for every point.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECORDING -->
+      <section id="view-recording" class="view hidden" aria-labelledby="recTitle">
+        <div class="card record-card">
+          <div class="record-top">
+            <span class="live-pill"><span class="live-dot" aria-hidden="true"></span>Recording</span>
+            <span id="recTitle" class="record-title">Zoom Class</span>
+          </div>
+          <div id="timer" class="timer" aria-live="off">00:00:00</div>
+          <p class="record-hint">Keep this window open. Switch to Zoom and listen, talk, and ask questions as usual.</p>
+
+          <div class="meters" aria-label="Audio levels">
+            <div id="systemMeterRow" class="meter-row">
+              <div class="meter-label"><span>Class audio</span><span id="systemMeterState" class="meter-state">Waiting for sound</span></div>
+              <div class="meter"><div id="systemMeterBar" class="meter-fill"></div></div>
+            </div>
+            <div id="micMeterRow" class="meter-row">
+              <div class="meter-label"><span>Your microphone</span><span id="micMeterState" class="meter-state">Waiting for sound</span></div>
+              <div class="meter"><div id="micMeterBar" class="meter-fill"></div></div>
+            </div>
+          </div>
+
+          <div id="recordAlert" class="alert warn hidden" role="alert"></div>
+          <div id="recordError" class="alert error hidden" role="alert"></div>
+
+          <button id="stopBtn" class="btn danger big full" type="button">Stop and make summary</button>
+          <p class="small-note">Audio is written to disk every 10 seconds, so memory use stays low. A 3-hour class is about 170 MB.</p>
+          <p id="recordSize" class="record-size"></p>
+        </div>
+      </section>
+
+      <!-- PROCESSING -->
+      <section id="view-processing" class="view hidden" aria-labelledby="procHeading">
+        <div class="card processing-card">
+          <div class="spinner" aria-hidden="true"></div>
+          <span class="eyebrow">Working on your class</span>
+          <h2 id="procHeading">Making your summary…</h2>
+          <p id="procMessage" class="proc-message" aria-live="polite">Getting ready…</p>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="procPercent">0%</span>
+            <span id="procElapsed">0 sec</span>
+          </div>
+          <p id="procNote" class="proc-note">The first run downloads the Whisper speech model once. After that, transcription runs fully offline.</p>
+          <div id="procWarning" class="alert warn hidden" role="status"></div>
+          <button id="cancelBtn" class="btn subtle" type="button">Cancel summary</button>
+        </div>
+      </section>
+
+      <!-- DONE -->
+      <section id="view-done" class="view hidden" aria-labelledby="doneTitle">
+        <div class="card done-card">
+          <div class="done-head">
+            <div class="done-check" aria-hidden="true">✓</div>
+            <div>
+              <span class="eyebrow">Summary ready</span>
+              <h2 id="doneTitle">Your class summary is ready.</h2>
+              <p id="doneMeta" class="done-meta"></p>
+            </div>
+          </div>
+          <div id="doneWarning" class="alert warn hidden" role="status"></div>
+          <div class="actions">
+            <button id="openTxtBtn" class="btn primary" type="button">Open summary (text)</button>
+            <button id="openMdBtn" class="btn" type="button">Open Markdown</button>
+            <button id="openTranscriptBtn" class="btn" type="button">Open transcript</button>
+            <button id="openFolderBtn" class="btn" type="button">Open folder</button>
+          </div>
+          <p id="donePath" class="path-line"></p>
+          <div class="preview-head">
+            <h3>Quick preview</h3>
+            <span>summary.txt</span>
+          </div>
+          <pre id="summaryPreview" class="preview" tabindex="0"></pre>
+          <div class="done-footer">
+            <button id="newClassBtn" class="btn primary" type="button">Start a new class</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ERROR -->
+      <section id="view-error" class="view hidden" aria-labelledby="errorHeading">
+        <div class="card error-card">
+          <div class="error-mark" aria-hidden="true">!</div>
+          <span class="eyebrow">Something needs attention</span>
+          <h2 id="errorHeading">The summary could not be made.</h2>
+          <p id="errorMessage" class="error-message"></p>
+          <p class="small-note">Your recorded audio is kept in the class folder. You can try again, or open the folder to check the files.</p>
+          <div class="actions center">
+            <button id="retryBtn" class="btn primary" type="button">Try again</button>
+            <button id="errorFolderBtn" class="btn" type="button">Open class folder</button>
+            <button id="errorHomeBtn" class="btn subtle" type="button">Back to home</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Runs locally on your computer.</span>
+      <span id="versionLine"></span>
+    </footer>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="settingsModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close="settings"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">Options</span>
+          <h2 id="settingsTitle">Settings</h2>
+        </div>
+        <button id="closeSettingsIcon" class="icon-btn" type="button" aria-label="Close settings">×</button>
+      </div>
+
+      <div class="modal-body">
+        <section class="setting-group">
+          <h3>Summary style</h3>
+          <p class="field-help">Choose how the summary is written. Built-in works immediately and offline.</p>
+          <label class="sr-only" for="engineSelect">Summary style</label>
+          <select id="engineSelect" class="text-input">
+            <option value="builtin">Built-in — offline, no key, no download</option>
+            <option value="ollama">Local AI model — free with Ollama, no key</option>
+            <option value="gemini">Google Gemini — free API key, best wording</option>
+          </select>
+
+          <div id="ollamaFields" class="sub-fields hidden">
+            <div class="two-col">
+              <div>
+                <label class="field-label" for="ollamaUrl">Ollama address</label>
+                <input id="ollamaUrl" class="text-input" type="url" spellcheck="false" autocomplete="off">
+              </div>
+              <div>
+                <label class="field-label" for="ollamaModel">Model name</label>
+                <input id="ollamaModel" class="text-input" type="text" spellcheck="false" autocomplete="off">
+              </div>
+            </div>
+            <p class="field-help">Install Ollama from <button class="link-btn" type="button" data-url="https://ollama.com/download">ollama.com/download</button>, then run this once in a terminal: <code>ollama pull qwen2.5:3b</code>. A 3-hour class can take a long time on a small local model. If Ollama is not running, Class Companion falls back to the built-in summary.</p>
+          </div>
+
+          <div id="geminiFields" class="sub-fields hidden">
+            <div class="two-col">
+              <div>
+                <label class="field-label" for="geminiKey">Gemini API key</label>
+                <input id="geminiKey" class="text-input" type="password" placeholder="Paste your free key" autocomplete="off" spellcheck="false">
+              </div>
+              <div>
+                <label class="field-label" for="geminiModel">Model name</label>
+                <input id="geminiModel" class="text-input" type="text" spellcheck="false" autocomplete="off">
+              </div>
+            </div>
+            <div class="key-row">
+              <span id="geminiKeyHint" class="key-hint">No key is saved.</span>
+              <button id="removeKeyBtn" class="link-btn hidden" type="button">Remove saved key</button>
+            </div>
+            <p class="field-help">Get a free key at <button class="link-btn" type="button" data-url="https://aistudio.google.com/app/apikey">Google AI Studio</button>. The free tier has usage limits and needs no payment card. When Gemini is selected, the class transcript is sent to Google to write the summary. The key is stored encrypted when your operating system supports it.</p>
+          </div>
+        </section>
+
+        <section class="setting-group">
+          <h3>Speech to text</h3>
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="modelSelect">Whisper model</label>
+              <select id="modelSelect" class="text-input">
+                <option value="base">Fast — Base (about 150 MB)</option>
+                <option value="small">Balanced — Small (about 500 MB)</option>
+                <option value="medium">Best accuracy — Medium (about 1.5 GB)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="languageInput">Language</label>
+              <input id="languageInput" class="text-input" type="text" placeholder="auto" maxlength="16" spellcheck="false" autocomplete="off">
+            </div>
+          </div>
+          <p id="modelHelp" class="field-help">Small is recommended for clear class audio. The model downloads once on the first class and is then stored on this computer. A 3-hour class can take 30–60 minutes to transcribe on a typical laptop CPU, depending on the model.</p>
+          <p class="field-help">Language: leave as <code>auto</code> for most classes. You can also type a code such as <code>en</code>, <code>hi</code>, or <code>es</code>.</p>
+        </section>
+
+        <div id="settingsError" class="alert error hidden" role="alert"></div>
+      </div>
+
+      <div class="modal-foot">
+        <button id="cancelSettingsBtn" class="btn subtle" type="button">Cancel</button>
+        <button id="saveSettingsBtn" class="btn primary" type="button">Save settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Local speech-to-text. No API key and no system FFmpeg install are needed.
+faster-whisper>=1.2.0,<2.0

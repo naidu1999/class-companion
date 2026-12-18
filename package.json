@@ -1,0 +1,22 @@
+{
+  "name": "class-companion",
+  "productName": "Class Companion",
+  "version": "1.0.0",
+  "description": "Record a Zoom class, make a local transcript, and write a clean summary.",
+  "main": "main.js",
+  "private": true,
+  "author": "Class Companion",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check main.js && node --check preload.js && node --check renderer/app.js",
+    "test:ui": "node tests/ui-smoke.cjs",
+    "test:python": "python3 -m unittest discover -s tests -v"
+  },
+  "dependencies": {
+    "electron": "45.8.1"
+  },
+  "devDependencies": {
+    "jsdom": "31.3.0"
+  }
+}
